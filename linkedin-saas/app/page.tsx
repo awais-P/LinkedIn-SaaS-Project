@@ -1,5 +1,34 @@
-import { redirect } from "next/navigation";
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function Home() {
-  redirect("/campaigns");
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading) {
+      if (user) {
+        router.push("/campaigns");
+      } else {
+        router.push("/login");
+      }
+    }
+  }, [user, loading, router]);
+
+  // Show loading while determining auth state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-zinc-50 flex items-center justify-center">
+        <div className="flex flex-col items-center space-y-4">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+          <p className="text-sm text-zinc-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
 }
